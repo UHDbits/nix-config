@@ -93,14 +93,6 @@ in
     # stop tmpfiles from resetting it to the palette-less config on switch.
     systemd.tmpfiles.settings."10-noctalia-greeter".${greeterToml} = lib.mkForce { };
 
-    # Pre-create Helium's managed policy file as user-writable so Noctalia's
-    # Helium template updates BrowserThemeColor without polkit prompts after
-    # impermanent boots.
-    systemd.tmpfiles.rules = lib.mkIf hm.programs.helium.enable [
-      "d /etc/chromium/policies/managed 0755 root root -"
-      "f /etc/chromium/policies/managed/noctalia-color.json 0644 uhdbits ${config.users.users.uhdbits.group} - {}"
-    ];
-
     systemd.services.boot-wallpaper = {
       description = "Pick a random wallpaper for this boot";
       after = [ "systemd-tmpfiles-setup.service" ];

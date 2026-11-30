@@ -273,15 +273,8 @@ in
               "cosmic"
               "fcitx5"
             ];
-            user.helium = lib.mkIf config.programs.helium.enable {
-              input_path = toString (
-                pkgs.writeText "noctalia-helium-color.json" ''
-                  { "BrowserThemeColor": "{{ colors.surface.default.hex }}" }
-                ''
-              );
-              output_path = "/etc/chromium/policies/managed/noctalia-color.json";
-              post_hook = "${pkgs.coreutils}/bin/timeout --kill-after=1s 5s helium --refresh-platform-policy --no-startup-window >/dev/null 2>&1 || true";
-            };
+            # Helium follows these colors through its GTK appearance mode
+            # (Settings → Appearance → GTK) via adw-gtk3 + the gtk3 template.
           };
         };
         wallpaper = {
@@ -357,6 +350,13 @@ in
 
             // Clips window contents to the rounded corner boundaries.
             clip-to-geometry true
+          }
+
+          // Helium's close button sits in the top-right corner; a 20px clip
+          // notches it, so round it less.
+          window-rule {
+            match app-id="^(net.imput.)?helium$"
+            geometry-corner-radius 12
           }
 
           // Floating Noctalia settings window.
