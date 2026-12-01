@@ -3,7 +3,10 @@
   imports = [ inputs.nix-index-database.homeModules.default ];
 
   programs = {
-    claude-code.enable = true;
+    claude-code = {
+      enable = true;
+      package = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.claude-code;
+    };
     fish.enable = true;
     gh.enable = true;
     git = {

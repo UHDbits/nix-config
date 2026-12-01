@@ -1,4 +1,19 @@
 { inputs, pkgs, ... }:
+let
+  llmAgents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
+  # CLIs T3 Code finds on its PATH. cloudflared replaces the T3CODE_CLOUDFLARED_PATH
+  # that nixpkgs' t3code wrapper set.
+  t3code = llmAgents.t3code.override {
+    providerPackages = [
+      llmAgents.antigravity-cli
+      llmAgents.claude-code
+      llmAgents.codex
+      pkgs.cloudflared
+      pkgs.gh
+      pkgs.git
+    ];
+  };
+in
 {
   imports = [
     inputs.codex-desktop-linux.homeManagerModules.default
@@ -7,10 +22,12 @@
 
   home.packages = [
     inputs.claude-desktop-extra.packages.${pkgs.stdenv.hostPlatform.system}.default
-    pkgs.antigravity-acp
+    llmAgents.antigravity-cli
     pkgs.cine
     pkgs.gitte
     pkgs.loupe
+    # programs.t3code installs only the server output; the desktop app is separate.
+    t3code.desktop
   ];
 
   programs = {
@@ -25,7 +42,7 @@
     };
     t3code = {
       enable = true;
-      package = pkgs.t3code.override { enableClaude = true; };
+      package = t3code;
     };
     thunderbird = {
       enable = true;
