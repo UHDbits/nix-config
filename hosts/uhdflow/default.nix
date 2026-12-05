@@ -18,10 +18,11 @@
   home-manager.users.uhdbits.wayland.windowManager.niri.settings.output = {
     _args = [ "eDP-1" ];
     scale = 1.5;
+    variable-refresh-rate._props.on-demand = true;
   };
   networking.hostName = "uhdflow";
   storage = {
-    bootDevice = "/dev/disk/by-label/EFI";
+    bootDevice = "/dev/disk/by-partuuid/c8094e80-d78f-479e-890f-6f405392914d";
     device = "/dev/disk/by-uuid/a22dde1c-56df-4aff-9945-4d3b82615287";
     enable = true;
     luks.mode = "passphrase";

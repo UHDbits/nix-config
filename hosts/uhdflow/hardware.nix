@@ -6,7 +6,7 @@
 }:
 {
   imports = [
-    inputs.nixos-hardware.nixosModules.common-cpu-amd
+    inputs.nixos-hardware.nixosModules.common-cpu-amd-pstate
     inputs.nixos-hardware.nixosModules.common-gpu-amd
     inputs.nixos-hardware.nixosModules.common-pc-ssd
   ];
@@ -14,15 +14,18 @@
   boot = {
     initrd.availableKernelModules = [ "usb_storage" ];
     kernelParams = [
-      "amd_pstate=active"
-      # Panel Replay hangs the display firmware after some resumes (cursor moves freeze the screen).
-      "amdgpu.dcdebugmask=0x400"
       "nmi_watchdog=0"
+      # Allow up to 56 GiB of unified memory for dynamic GTT/GPU allocation (4 KiB pages).
+      "ttm.page_pool_size=14680064"
+      "ttm.pages_limit=14680064"
     ];
   };
   hardware = {
-    amdgpu.initrd.enable = true;
-    cpu.amd.updateMicrocode = lib.mkDefault true;
+    amdgpu = {
+      # Panel Replay hangs the display firmware after some resumes (cursor moves freeze the screen).
+      dcDebugMask.disableReplay = true;
+      opencl.enable = true;
+    };
     sensor.iio.enable = true;
   };
 
@@ -51,6 +54,6 @@
       Restart = "always";
       RestartSec = "5s";
     };
-    wantedBy = [ "multi-user.target" ];
+    wantedBy = [ "graphical.target" ];
   };
 }
