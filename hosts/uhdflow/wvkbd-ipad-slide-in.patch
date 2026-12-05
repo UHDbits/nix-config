@@ -1,0 +1,194 @@
+--- a/main.c
++++ b/main.c
+@@ -79,6 +79,10 @@
+ static uint32_t height, normal_height, landscape_height;
+ static int rounding = DEFAULT_ROUNDING;
+ static bool hidden = false;
++static const int slide_duration_ms = 180;
++static bool slide_in;
++static int64_t slide_started_at = -1;
++static int slide_margin;
+ static bool im_auto = false;
+ static uint32_t custom_width = 0;
+ static double width_ratio = 1.0;
+@@ -147,7 +151,7 @@
+ static void im_done(void *data, struct zwp_input_method_v2 *zwp_input_method_v2);
+ static void im_unavailable(void *data, struct zwp_input_method_v2 *zwp_input_method_v2);
+ static void redimension_keyboard();
+-static void show();
++static void show(bool animate);
+ static void toggle_compact();
+ /* iPad-like small floating keyboard */
+ static bool compact = false;
+@@ -634,7 +638,7 @@
+ im_activate(void *data, struct zwp_input_method_v2 *zwp_input_method_v2)
+ {
+     im_new_field = true;
+-    show();
++    show(true);
+ }
+
+ void
+@@ -759,7 +763,7 @@
+     if (keyboard.w != w || keyboard.h != h) {
+         zwlr_layer_surface_v1_ack_configure(surface, serial);
+         hide();
+-        show();
++        show(false);
+         return;
+     };
+
+@@ -810,6 +814,8 @@
+
+     kbd_resize(&keyboard, layouts, NumLayouts);
+     drwsurf_attach(&draw_surf);
++    if (slide_in)
++        slide_started_at = monotime();
+ }
+
+ void
+@@ -948,11 +954,33 @@
+     wl_surface_destroy(draw_surf.surf);
+     draw_surf.attached = false;
+
++    slide_started_at = -1;
+     hidden = true;
+ }
+
++static void
++advance_slide(void)
++{
++    int64_t elapsed = monotime() - slide_started_at;
++    bool finished = elapsed >= slide_duration_ms;
++    double remaining = finished ? 0 : 1.0 - (double)elapsed / slide_duration_ms;
++    int margin = -(int)((double)height * remaining * remaining * remaining + 0.5);
++
++    if (margin == slide_margin && !finished)
++        return;
++
++    slide_margin = margin;
++    zwlr_layer_surface_v1_set_margin(layer_surface, 0, 0, margin, 0);
++    if (finished) {
++        slide_started_at = -1;
++        if (keyboard.exclusive)
++            zwlr_layer_surface_v1_set_exclusive_zone(layer_surface, height);
++    }
++    wl_surface_commit(draw_surf.surf);
++}
++
+ void
+-show()
++show(bool animate)
+ {
+     if (layer_surface) {
+         return;
+@@ -1009,7 +1037,12 @@
+     }
+     zwlr_layer_surface_v1_set_size(layer_surface, req_w, height);
+     zwlr_layer_surface_v1_set_anchor(layer_surface, anchor);
+-    if (keyboard.exclusive) {
++    slide_in = animate && !compact && dock_mode == DOCK_FULL;
++    if (slide_in) {
++        slide_margin = -(int)height;
++        // Reserve space after the slide to avoid repeatedly resizing tiled windows.
++        zwlr_layer_surface_v1_set_margin(layer_surface, 0, 0, slide_margin, 0);
++    } else if (keyboard.exclusive) {
+         zwlr_layer_surface_v1_set_exclusive_zone(layer_surface, height);
+     }
+     zwlr_layer_surface_v1_set_keyboard_interactivity(layer_surface, false);
+@@ -1438,7 +1471,7 @@
+     }
+     if (!hidden) {
+         hide();
+-        show();
++        show(false);
+     }
+ }
+
+@@ -1446,7 +1479,7 @@
+ toggle_visibility()
+ {
+     if (hidden)
+-        show();
++        show(true);
+     else
+         hide();
+ }
+@@ -1894,7 +1927,7 @@
+     }
+
+     if (!hidden)
+-        show();
++        show(true);
+
+     struct pollfd fds[3];
+     int WAYLAND_FD = 0;
+@@ -1930,8 +1963,32 @@
+     }
+
+     while (run_display) {
++        while (wl_display_prepare_read(display) != 0) {
++            if (wl_display_dispatch_pending(display) < 0) {
++                die("Failed to dispatch Wayland events: %m");
++            }
++        }
+         wl_display_flush(display);
+-        poll(fds, 3, -1);
++        int ready = poll(fds, countof(fds), slide_started_at < 0 ? -1 : 16);
++        if (ready > 0 && (fds[WAYLAND_FD].revents & POLLIN)) {
++            if (wl_display_read_events(display) < 0) {
++                die("Failed to read Wayland events: %m");
++            }
++        } else {
++            wl_display_cancel_read(display);
++        }
++        if (ready < 0)
++            continue;
++        if (fds[WAYLAND_FD].revents & (POLLERR | POLLHUP)) {
++            die("Wayland socket disconnected or failed.");
++        }
++
++        // Dispatch before timer handlers, which can perform Wayland round trips.
++        if (wl_display_dispatch_pending(display) < 0) {
++            die("Failed to dispatch Wayland events: %m");
++        }
++        if (!run_display)
++            break;
+
+         if (fds[2].revents & POLLIN) {
+             uint64_t expirations;
+@@ -1947,15 +2004,6 @@
+             }
+         }
+
+-        if (fds[WAYLAND_FD].revents & POLLIN)
+-            wl_display_dispatch(display);
+-        if (fds[WAYLAND_FD].revents & POLLERR) {
+-            die("Exceptional condition on wayland socket.\n");
+-        }
+-        if (fds[WAYLAND_FD].revents & POLLHUP) {
+-            die("Wayland socket has been disconnected.\n");
+-        }
+-
+         if (fds[SIGNAL_FD].revents & POLLIN) {
+             struct signalfd_siginfo si;
+
+@@ -1964,7 +2012,7 @@
+             else if (si.ssi_signo == SIGUSR1)
+                 hide();
+             else if (si.ssi_signo == SIGUSR2)
+-                show();
++                show(true);
+             else if (si.ssi_signo == SIGRTMIN)
+                 toggle_visibility();
+             else if (si.ssi_signo == (uint32_t)(SIGRTMIN + 1))
+@@ -1972,6 +2020,9 @@
+             else if (si.ssi_signo == SIGPIPE)
+                 pipewarn();
+         }
++
++        if (run_display && slide_started_at >= 0)
++            advance_slide();
+     }
+
+     if (fc_font_pattern) {

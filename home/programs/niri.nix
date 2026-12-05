@@ -143,6 +143,7 @@ in
           ];
           center = [ ];
           end = [
+            "recorder"
             "battery"
             "network"
             "launcher"
@@ -172,7 +173,6 @@ in
           "bluetooth"
           "caffeine"
           "nightlight"
-          "nikolaj-zwergius/iio_lock:toggle"
           "bagusk99/super-caffeine:super-caffeine-toggle"
         ];
         desktop_widgets.enabled = false;
@@ -297,7 +297,7 @@ in
         # Only the plugins the settings above use.
         plugins.enabled = [
           "bagusk99/super-caffeine"
-          "nikolaj-zwergius/iio_lock"
+          "noctalia/screen_recorder"
           "rylos/usb-manager"
         ];
         plugin_settings."rylos/usb-manager".panel_placement = "floating";
@@ -394,6 +394,7 @@ in
             show_label = false;
           };
           bar.type = "rylos/usb-manager:bar";
+          recorder.type = "noctalia/screen_recorder:recorder";
         };
       };
     };

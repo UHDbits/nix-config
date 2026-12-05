@@ -1,0 +1,12 @@
+id = "uhdbits/rotation-lock"
+name = "Rotation Lock"
+version = "1.0.0"
+plugin_api = 24
+author = "uhdbits"
+license = "MIT"
+icon = "rotate-rectangle"
+description = "Control-center tile that locks iio-niri's auto-rotation over its IPC."
+
+[[shortcut]]
+id = "toggle"
+entry = "toggle.luau"

@@ -1,0 +1,12 @@
+id = "uhdbits/show-keyboard"
+name = "Show Keyboard"
+version = "1.0.0"
+plugin_api = 24
+author = "uhdbits"
+license = "MIT"
+icon = "keyboard"
+description = "Toggle the on-screen keyboard from the bar while it is active."
+
+[[widget]]
+id = "show"
+entry = "bar.luau"
