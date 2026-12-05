@@ -16,12 +16,10 @@ let
 in
 {
   imports = [
-    inputs.codex-desktop-linux.homeManagerModules.default
     inputs.helium.homeModules.default
   ];
 
   home.packages = [
-    inputs.claude-desktop-extra.packages.${pkgs.stdenv.hostPlatform.system}.default
     llmAgents.antigravity-cli
     pkgs.cine
     pkgs.gitte
@@ -31,7 +29,6 @@ in
   ];
 
   programs = {
-    codexDesktopLinux.enable = true;
     ghostty = {
       enable = true;
       enableFishIntegration = true;
