@@ -19,11 +19,16 @@ let
 
   # FlowMic expects 30% hardware gain; never adjust the default/external source.
   setMicrophoneVolume = pkgs.writeShellScript "uhdflow-microphone-volume" ''
-    for attempt in {1..50}; do
-      if ${pkgs.pulseaudio}/bin/pactl set-source-volume ${lib.escapeShellArg microphone} 30% 2>/dev/null; then
+    for _ in {1..50}; do
+      id=$(${lib.getExe' pkgs.pipewire "pw-dump"} | ${lib.getExe pkgs.gawk} -v name=${lib.escapeShellArg microphone} '
+        /^    "id": [0-9]+,/ { id = $2; sub(/,$/, "", id) }
+        /"type":/ { type = $2 }
+        index($0, "\"node.name\": \"" name "\"") && type ~ /Node/ { print id; exit }
+      ')
+      if [ -n "$id" ] && ${lib.getExe' pkgs.wireplumber "wpctl"} set-volume "$id" 0.30 2>/dev/null; then
         exit 0
       fi
-      ${pkgs.coreutils}/bin/sleep 0.1
+      ${lib.getExe' pkgs.coreutils "sleep"} 0.1
     done
     echo "Built-in microphone unavailable; leaving other source volumes unchanged." >&2
   '';
@@ -77,10 +82,10 @@ in
           Type = "oneshot";
         };
         Unit = {
-          After = [ "pipewire-pulse.service" ];
+          After = [ "wireplumber.service" ];
           Before = [ "easyeffects.service" ];
           Description = "Set the built-in Flow Z13 microphone gain for FlowMic";
-          Wants = [ "pipewire-pulse.service" ];
+          Wants = [ "wireplumber.service" ];
         };
       };
     };
