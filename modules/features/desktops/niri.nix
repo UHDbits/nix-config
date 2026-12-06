@@ -10,7 +10,6 @@ let
   greeterCfg = config.services.displayManager.noctalia-greeter;
 
   wallpaperDir = "${inputs.wallpapers}/static";
-  fallbackWallpaper = ../../../assets/greeter-wallpaper.png;
   # Picked once per boot, before the greeter starts; the Noctalia session
   # starts on the same image (see home/programs/niri.nix).
   bootWallpaper = "/run/boot-wallpaper";
@@ -112,11 +111,16 @@ in
         pick=$(find ${wallpaperDir} -maxdepth 1 -type f \
           \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' \) \
           | shuf -n 1)
-        ln -sfn "''${pick:-${fallbackWallpaper}}" ${bootWallpaper}
 
         variant=${baseGreeterToml}
-        if [ -n "$pick" ] && [ -f "${greeterVariants}/$(basename "$pick").toml" ]; then
-          variant="${greeterVariants}/$(basename "$pick").toml"
+        if [ -n "$pick" ]; then
+          ln -sfn "$pick" ${bootWallpaper}
+          wallpaperVariant="${greeterVariants}/$(basename "$pick").toml"
+          if [ -f "$wallpaperVariant" ]; then
+            variant="$wallpaperVariant"
+          fi
+        else
+          rm -f ${bootWallpaper}
         fi
         ln -sfn "$variant" ${greeterToml}
       '';
