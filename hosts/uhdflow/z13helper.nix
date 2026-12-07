@@ -35,7 +35,7 @@ in
   services.z13helperd = {
     enable = true;
     settings = {
-      batteryLimit = 90;
+      batteryLimit = 100;
       lighting = {
         keyboard.enable = false;
         lightbar.enable = false;
