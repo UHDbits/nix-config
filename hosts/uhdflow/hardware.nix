@@ -37,7 +37,7 @@
     description = "Recompute ACPI processor thermal frequency limits";
     script = ''
       # One Processor device recomputes the limit for every CPU in the package.
-      dev=$(grep -lx Processor /sys/class/thermal/cooling_device*/type | head -n 1 || true)
+      dev=$(grep -lx Processor /sys/class/thermal/cooling_device*/type | head -n 1)
       [ -n "$dev" ] || exit 0
       dev=''${dev%/type}
       refresh() {
@@ -49,9 +49,11 @@
         --dest org.freedesktop.UPower.PowerProfiles \
         --object-path /org/freedesktop/UPower/PowerProfiles |
         while read -r _; do refresh; done
+      # The monitor only ends when it loses the bus; fail so systemd restarts it.
+      exit 1
     '';
     serviceConfig = {
-      Restart = "always";
+      Restart = "on-failure";
       RestartSec = "5s";
     };
     wantedBy = [ "graphical.target" ];
