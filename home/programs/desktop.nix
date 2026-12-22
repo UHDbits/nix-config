@@ -9,20 +9,11 @@
   ];
 
   programs = {
-    ghostty = {
-      enable = true;
-      enableFishIntegration = true;
-    };
-    helium = {
-      enable = true;
-      flags = [ "--ozone-platform-hint=auto" ];
-    };
+    ghostty.enable = true;
+    helium.enable = true;
     thunderbird = {
       enable = true;
-      profiles.default = {
-        isDefault = true;
-        settings = { };
-      };
+      profiles.default.isDefault = true;
     };
     zed-editor.enable = true;
   };

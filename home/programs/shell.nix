@@ -20,7 +20,6 @@
       };
     };
     gpg.enable = true;
-    nix-index.enable = true;
   };
 
   services.gpg-agent = {

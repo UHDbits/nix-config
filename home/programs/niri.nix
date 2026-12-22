@@ -21,8 +21,6 @@ let
       '';
 in
 {
-  home.packages = [ pkgs.adwaita-icon-theme ];
-
   home.pointerCursor = {
     enable = true;
     gtk.enable = true;
