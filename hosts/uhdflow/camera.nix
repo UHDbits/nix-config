@@ -93,6 +93,22 @@ let
     version = "0.4.1-${kernel.version}";
     inherit src;
     sourceRoot = "${src.name}/aur/gz302-camera-dkms";
+    # Linux 7.4 added `const struct v4l2_subdev_client_info *ci` as the 2nd arg to pad `set_fmt`
+    # (NULL is valid for in-kernel calls). Drop once upstream updates for 7.4+.
+    postPatch = lib.optionalString (lib.versionAtLeast kernel.version "7.4") ''
+      substituteInPlace isp4_subdev.c \
+        --replace-fail \
+          'static int isp4sd_set_pad_format(struct v4l2_subdev *sd,' \
+          'static int isp4sd_set_pad_format(struct v4l2_subdev *sd, const struct v4l2_subdev_client_info *ci,'
+      substituteInPlace isp4_video.c \
+        --replace-fail \
+          'v4l2_subdev_call(sdev, pad, set_fmt, NULL, &fmt)' \
+          'v4l2_subdev_call(sdev, pad, set_fmt, NULL, NULL, &fmt)'
+      substituteInPlace ov13b10.c \
+        --replace-fail \
+          'ov13b10_set_pad_format(struct v4l2_subdev *sd,' \
+          'ov13b10_set_pad_format(struct v4l2_subdev *sd, const struct v4l2_subdev_client_info *ci,'
+    '';
     nativeBuildInputs = kernel.moduleBuildDependencies;
     makeFlags = kernelPackages.kernelModuleMakeFlags ++ [
       "-C"
