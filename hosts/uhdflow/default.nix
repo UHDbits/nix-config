@@ -22,8 +22,8 @@
   };
   networking.hostName = "uhdflow";
   storage = {
-    bootDevice = "/dev/disk/by-partuuid/c8094e80-d78f-479e-890f-6f405392914d";
-    device = "/dev/disk/by-uuid/a22dde1c-56df-4aff-9945-4d3b82615287";
+    bootDevice = "/dev/disk/by-partuuid/bf3c2a4a-6d8b-4fff-b9a8-c3240f283110";
+    device = "/dev/disk/by-uuid/29df688c-f709-4294-a523-be0d6083c52f";
     enable = true;
     luks.mode = "passphrase";
   };
