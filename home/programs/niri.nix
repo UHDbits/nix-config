@@ -35,6 +35,10 @@ in
     # prompter) go dark and pick up Noctalia's generated gtk-3.0/noctalia.css.
     gtk = {
       enable = true;
+      font = {
+        name = "Adwaita Sans";
+        size = 11;
+      };
       theme = {
         name = "adw-gtk3-dark";
         package = pkgs.adw-gtk3;

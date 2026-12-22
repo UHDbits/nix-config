@@ -77,7 +77,7 @@ in
   config = lib.mkIf (config.desktop == "niri") {
     home-manager.users.uhdbits = {
       # Chromium only reports focused text fields to Niri's text-input-v3 with these.
-      programs.helium.flags = [
+      programs.helium-browser.commandLineArgs = [
         "--enable-wayland-ime"
         "--wayland-text-input-version=3"
       ];

@@ -20,7 +20,13 @@
     packages = [
       pkgs.adwaita-fonts
       pkgs.inter
+      pkgs.jetbrains-mono
+      pkgs.liberation_ttf
     ];
-    fontconfig.defaultFonts.sansSerif = [ "Adwaita Sans" ];
+    fontconfig.defaultFonts = {
+      monospace = [ "JetBrains Mono" ];
+      sansSerif = [ "Adwaita Sans" ];
+      serif = [ "Liberation Serif" ];
+    };
   };
 }

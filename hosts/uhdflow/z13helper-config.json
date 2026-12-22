@@ -3,7 +3,7 @@
   "active_profile": "silent",
   "auto_switch_on_power_source": true,
   "last_profile_on_ac": "turbo",
-  "last_profile_on_battery": "silent",
+  "last_profile_on_battery": "custom-3",
   "power_source_debounce_ms": 2000,
   "show_hud": true,
   "panel_overdrive_always_on": false,
@@ -277,7 +277,7 @@
       "factory_fan_curves_loaded": false,
       "apply_undervolt": true,
       "cpu_co": -40,
-      "cpu_temp_limit": 95
+      "cpu_temp_limit": 97
     },
     {
       "id": "custom-1",

@@ -3,8 +3,11 @@
 
   inputs = {
     helium = {
-      inputs.nixpkgs.follows = "nixpkgs";
-      url = "github:oxcl/nix-flake-helium-browser";
+      inputs = {
+        home-manager.follows = "home-manager";
+        nixpkgs.follows = "nixpkgs";
+      };
+      url = "github:0xc000022070/helium-browser-flake";
     };
     home-manager = {
       inputs.nixpkgs.follows = "nixpkgs";

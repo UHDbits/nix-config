@@ -138,21 +138,24 @@
     },
     "helium": {
       "inputs": {
+        "home-manager": [
+          "home-manager"
+        ],
         "nixpkgs": [
           "nixpkgs"
         ]
       },
       "locked": {
-        "lastModified": 1797604894,
-        "narHash": "sha256-gfy0WLkhKqyWZ35ar75zTik7xpjmbXxo1ZGZ1Xa2Rjk=",
-        "owner": "oxcl",
-        "repo": "nix-flake-helium-browser",
-        "rev": "9db24f88937943a467cf628b225264df0947555b",
+        "lastModified": 1797619829,
+        "narHash": "sha256-bYi6uyBOdb4W0qbnA+CnRwiCF4gU4IeebhER5N8XeQI=",
+        "owner": "0xc000022070",
+        "repo": "helium-browser-flake",
+        "rev": "fb3b4ef6907ea6a200fb50096c4ce2a7ebfad0f3",
         "type": "github"
       },
       "original": {
-        "owner": "oxcl",
-        "repo": "nix-flake-helium-browser",
+        "owner": "0xc000022070",
+        "repo": "helium-browser-flake",
         "type": "github"
       }
     },
