@@ -5,6 +5,30 @@
   pkgs,
   ...
 }:
+let
+  seedBootWallpaper = pkgs.writeShellApplication {
+    name = "noctalia-seed-boot-wallpaper";
+    runtimeInputs = [
+      pkgs.coreutils
+      pkgs.gawk
+    ];
+    text = ''
+      wallpaper=$(readlink -e /run/boot-wallpaper)
+      state="${config.xdg.stateHome}/noctalia/settings.toml"
+      mkdir -p "$(dirname "$state")"
+      touch "$state"
+      {
+        # Keep everything but the saved default/last/per-monitor wallpapers.
+        awk '
+          /^[[:space:]]*\[/ { skip = /^[[:space:]]*\[wallpaper\.(default|last|monitors\.[^]]*)\][[:space:]]*$/ }
+          !skip && NF
+        ' "$state"
+        printf '[wallpaper.default]\npath = "%s"\n[wallpaper.last]\npath = "%s"\n' "$wallpaper" "$wallpaper"
+      } > "$state.new"
+      mv "$state.new" "$state"
+    '';
+  };
+in
 {
   programs.noctalia = {
     enable = true;
@@ -269,28 +293,8 @@
   };
 
   # Seed Noctalia's persisted wallpaper with the one picked at boot
-  # (modules/features/niri.nix) before it starts, so the session
-  # matches the greeter and opens on it without fading from the old one.
-  systemd.user.services.noctalia.Service.ExecStartPre = toString (
-    pkgs.writeShellScript "noctalia-seed-boot-wallpaper" ''
-      set -eu
-      target=$(${pkgs.coreutils}/bin/readlink -e /run/boot-wallpaper) || exit 0
-      state="${config.xdg.stateHome}/noctalia/settings.toml"
-      ${pkgs.coreutils}/bin/mkdir -p "$(${pkgs.coreutils}/bin/dirname "$state")"
-      tmp=$(${pkgs.coreutils}/bin/mktemp "$state.XXXXXX")
-      trap '${pkgs.coreutils}/bin/rm -f "$tmp"' EXIT
-      {
-        if [ -f "$state" ]; then
-          # Drop the saved default/last/per-monitor wallpaper tables.
-          ${pkgs.gawk}/bin/awk '
-            /^[[:space:]]*\[/ { skip = ($0 ~ /^[[:space:]]*\[wallpaper\.(default|last|monitors\.[^]]*)\][[:space:]]*$/) }
-            !skip { line[n++] = $0 }
-            END { while (n > 0 && line[n - 1] ~ /^[[:space:]]*$/) n--; for (i = 0; i < n; i++) print line[i] }
-          ' "$state"
-        fi
-        printf '\n[wallpaper.default]\npath = "%s"\n\n[wallpaper.last]\npath = "%s"\n' "$target" "$target"
-      } > "$tmp"
-      ${pkgs.coreutils}/bin/mv "$tmp" "$state"
-    ''
-  );
+  # (modules/features/niri.nix) before it starts, so the session matches the
+  # greeter and opens on it without fading from the old one. Purely cosmetic,
+  # so "-" lets Noctalia start even if it fails.
+  systemd.user.services.noctalia.Service.ExecStartPre = "-${lib.getExe seedBootWallpaper}";
 }
