@@ -5,14 +5,21 @@
   ...
 }:
 let
-  inherit (lib) mkOption optionals types;
+  inherit (lib)
+    mkIf
+    mkOption
+    optional
+    optionals
+    types
+    ;
   cfg = config.storage;
+  encrypted = cfg.luks.mode != "none";
   tpm = cfg.luks.mode == "tpm2-pin";
-  btrfsDevice = "/dev/mapper/cryptroot";
+  btrfsDevice = if encrypted then "/dev/mapper/cryptroot" else cfg.device;
   btrfsUnits = [
     "${utils.escapeSystemdPath btrfsDevice}.device"
-    "systemd-cryptsetup@cryptroot.service"
-  ];
+  ]
+  ++ optional encrypted "systemd-cryptsetup@cryptroot.service";
   subvolume = name: {
     device = btrfsDevice;
     fsType = "btrfs";
@@ -31,14 +38,15 @@ in
       type = types.str;
     };
     device = mkOption {
-      description = "LUKS2 partition holding the Btrfs file system.";
+      description = "Partition holding the Btrfs file system, or its LUKS2 container when encrypted.";
       example = "/dev/disk/by-partuuid/replace-me";
       type = types.str;
     };
     luks.mode = mkOption {
       default = "passphrase";
-      description = "LUKS2 unlock method; tpm2-pin requires Secure Boot and still accepts a passphrase.";
+      description = "LUKS2 unlock method, or none for an unencrypted disk; tpm2-pin requires Secure Boot and still accepts a passphrase.";
       type = types.enum [
+        "none"
         "passphrase"
         "tpm2-pin"
       ];
@@ -54,7 +62,7 @@ in
     ];
 
     boot.initrd = {
-      luks.devices.cryptroot = {
+      luks.devices.cryptroot = mkIf encrypted {
         inherit (cfg) device;
         # Pass Btrfs TRIM requests through dm-crypt to the SSD.
         allowDiscards = true;
