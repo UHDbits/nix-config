@@ -7,14 +7,20 @@
   ...
 }:
 let
-  seedBootWallpaper = pkgs.writeShellApplication {
-    name = "noctalia-seed-boot-wallpaper";
+  seedWallpaper = pkgs.writeShellApplication {
+    name = "noctalia-seed-wallpaper";
     runtimeInputs = [
       pkgs.coreutils
       pkgs.gawk
     ];
     text = ''
-      wallpaper=$(readlink -e /run/boot-wallpaper)
+      # Picked once per login, so restarting Noctalia keeps the same image.
+      picked="$XDG_RUNTIME_DIR/noctalia-wallpaper"
+      if [ ! -e "$picked" ]; then
+        shopt -s nullglob nocaseglob
+        ln -sfn "$(shuf -n 1 -e ${inputs.wallpapers}/static/*.{png,jpg,jpeg,webp})" "$picked"
+      fi
+      wallpaper=$(readlink -e "$picked")
       state="${config.xdg.stateHome}/noctalia/settings.toml"
       mkdir -p "$(dirname "$state")"
       touch "$state"
@@ -257,10 +263,9 @@ in
       };
     };
 
-    # Seed Noctalia's persisted wallpaper with the one picked at boot
-    # (modules/features/niri.nix) before it starts, so the session matches the
-    # greeter and opens on it without fading from the old one. Purely cosmetic,
-    # so "-" lets Noctalia start even if it fails.
-    systemd.user.services.noctalia.Service.ExecStartPre = "-${lib.getExe seedBootWallpaper}";
+    # Seed Noctalia's persisted wallpaper with a random one before it starts, so
+    # it opens on it without fading from the old one. Purely cosmetic, so "-"
+    # lets Noctalia start even if it fails.
+    systemd.user.services.noctalia.Service.ExecStartPre = "-${lib.getExe seedWallpaper}";
   };
 }
