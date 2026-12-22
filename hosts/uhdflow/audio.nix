@@ -20,10 +20,8 @@ let
   # FlowMic expects 30% hardware gain; never adjust the default/external source.
   setMicrophoneVolume = pkgs.writeShellScript "uhdflow-microphone-volume" ''
     for _ in {1..50}; do
-      id=$(${lib.getExe' pkgs.pipewire "pw-dump"} | ${lib.getExe pkgs.gawk} -v name=${lib.escapeShellArg microphone} '
-        /^    "id": [0-9]+,/ { id = $2; sub(/,$/, "", id) }
-        /"type":/ { type = $2 }
-        index($0, "\"node.name\": \"" name "\"") && type ~ /Node/ { print id; exit }
+      id=$(${lib.getExe' pkgs.pipewire "pw-dump"} | ${lib.getExe pkgs.jq} -r --arg name ${lib.escapeShellArg microphone} '
+        first(.[] | select(.type == "PipeWire:Interface:Node" and .info.props."node.name" == $name) | .id)
       ')
       if [ -n "$id" ] && ${lib.getExe' pkgs.wireplumber "wpctl"} set-volume "$id" 0.30 2>/dev/null; then
         exit 0
@@ -83,7 +81,6 @@ in
         };
         Unit = {
           After = [ "wireplumber.service" ];
-          Before = [ "easyeffects.service" ];
           Description = "Set the built-in Flow Z13 microphone gain for FlowMic";
           Wants = [ "wireplumber.service" ];
         };
