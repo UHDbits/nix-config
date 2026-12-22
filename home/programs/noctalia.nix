@@ -191,6 +191,9 @@ in
             default_view = "all";
             fetch_exchange_rates = false;
             layout = "simple";
+            # Otherwise "t3" shows a calculator result above the T3 Code app.
+            # Still available with /calc.
+            providers.calculator.global = false;
             show_app_origin_indicator = false;
             width = 640;
           };
