@@ -2,14 +2,6 @@
   description = "NixOS configuration by Ashton A.";
 
   inputs = {
-    claude-desktop-extra = {
-      inputs.nixpkgs.follows = "nixpkgs";
-      url = "github:patrickjaja/claude-desktop-extra";
-    };
-    codex-desktop-linux = {
-      inputs.nixpkgs.follows = "nixpkgs";
-      url = "github:ilysenko/codex-desktop-linux";
-    };
     helium = {
       inputs.nixpkgs.follows = "nixpkgs";
       url = "github:oxcl/nix-flake-helium-browser";
