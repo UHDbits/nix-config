@@ -5,8 +5,9 @@
   ...
 }:
 let
-  inherit (lib) mkOption types;
+  inherit (lib) mkOption optionals types;
   cfg = config.storage;
+  tpm = cfg.luks.mode == "tpm2-pin";
   btrfsDevice = "/dev/mapper/cryptroot";
   btrfsUnits = [
     "${utils.escapeSystemdPath btrfsDevice}.device"
@@ -34,9 +35,24 @@ in
       example = "/dev/disk/by-partuuid/replace-me";
       type = types.str;
     };
+    luks.mode = mkOption {
+      default = "passphrase";
+      description = "LUKS2 unlock method; tpm2-pin requires Secure Boot and still accepts a passphrase.";
+      type = types.enum [
+        "passphrase"
+        "tpm2-pin"
+      ];
+    };
   };
 
   config = {
+    assertions = [
+      {
+        assertion = tpm -> config.secureBoot.enable;
+        message = "storage.luks.mode = \"tpm2-pin\" requires secureBoot.enable = true.";
+      }
+    ];
+
     boot.initrd = {
       luks.devices.cryptroot = {
         inherit (cfg) device;
@@ -44,6 +60,10 @@ in
         allowDiscards = true;
         # dm-crypt's queues only add latency and wakeups on SSDs.
         bypassWorkqueues = true;
+        crypttabExtraOpts = optionals tpm [
+          "tpm2-device=auto"
+          "tpm2-pin=yes"
+        ];
       };
       systemd = {
         services.root-rotation = {
@@ -69,8 +89,7 @@ in
           };
           unitConfig.DefaultDependencies = "no";
         };
-        # The disk is unlocked with a passphrase only.
-        tpm2.enable = false;
+        tpm2.enable = tpm;
       };
     };
 
