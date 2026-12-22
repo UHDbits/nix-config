@@ -1,115 +1,57 @@
 {
   config,
   lib,
-  pkgs,
   utils,
   ...
 }:
 let
-  inherit (lib)
-    mkEnableOption
-    mkIf
-    mkOption
-    optional
-    optionals
-    types
-    ;
-  btrfsDevice = if luksEnabled then "/dev/mapper/${cfg.luks.name}" else cfg.device;
-  btrfsDeviceUnit = "${utils.escapeSystemdPath btrfsDevice}.device";
-  btrfsOptions = subvolume: [
-    "compress=zstd"
-    "noatime"
-    "subvol=${subvolume}"
-  ];
+  inherit (lib) mkOption types;
   cfg = config.storage;
-  cryptsetupUnit = "systemd-cryptsetup@${utils.escapeSystemdPath cfg.luks.name}.service";
-  luksEnabled = cfg.luks.mode != "none";
+  btrfsDevice = "/dev/mapper/cryptroot";
+  btrfsUnits = [
+    "${utils.escapeSystemdPath btrfsDevice}.device"
+    "systemd-cryptsetup@cryptroot.service"
+  ];
+  subvolume = name: {
+    device = btrfsDevice;
+    fsType = "btrfs";
+    options = [
+      "compress=zstd"
+      "noatime"
+      "subvol=${name}"
+    ];
+  };
 in
 {
   options.storage = {
     bootDevice = mkOption {
-      default = null;
       description = "EFI system partition.";
       example = "/dev/disk/by-partuuid/replace-me";
-      type = types.nullOr types.str;
+      type = types.str;
     };
     device = mkOption {
-      default = null;
-      description = "Btrfs device, or the LUKS2 container when encryption is enabled.";
+      description = "LUKS2 partition holding the Btrfs file system.";
       example = "/dev/disk/by-partuuid/replace-me";
-      type = types.nullOr types.str;
-    };
-    enable = mkEnableOption "the manually-created Btrfs storage layout";
-    impermanence.enable = mkOption {
-      default = true;
-      description = "Replace the root subvolume on boot.";
-      type = types.bool;
-    };
-    luks = {
-      allowDiscards = mkOption {
-        default = true;
-        description = "Pass Btrfs TRIM requests through dm-crypt to the SSD.";
-        type = types.bool;
-      };
-      mode = mkOption {
-        default = "none";
-        description = "LUKS2 unlock method; TPM2+PIN mode requires Secure Boot and still permits passphrase fallback.";
-        type = types.enum [
-          "none"
-          "passphrase"
-          "tpm2-pin"
-        ];
-      };
-      name = mkOption {
-        default = "cryptroot";
-        description = "dm-crypt mapping name.";
-        type = types.str;
-      };
+      type = types.str;
     };
   };
 
-  config = mkIf cfg.enable {
-    assertions = [
-      {
-        assertion = cfg.device != null && cfg.bootDevice != null;
-        message = "storage.device and storage.bootDevice must name the manually-created GPT partitions.";
-      }
-      {
-        assertion = builtins.match "[A-Za-z0-9_-]+" cfg.luks.name != null;
-        message = "storage.luks.name may contain only letters, digits, underscores, and hyphens.";
-      }
-      {
-        assertion = cfg.luks.mode != "tpm2-pin" || config.secureBoot.enable;
-        message = "storage.luks.mode = \"tpm2-pin\" requires secureBoot.enable = true.";
-      }
-    ];
-
+  config = {
     boot.initrd = {
-      luks.devices = mkIf luksEnabled {
-        "${cfg.luks.name}" = {
-          allowDiscards = cfg.luks.allowDiscards;
-          # dm-crypt's queues only add latency and wakeups on SSDs.
-          bypassWorkqueues = true;
-          crypttabExtraOpts = optionals (cfg.luks.mode == "tpm2-pin") [
-            "tpm2-device=auto"
-            "tpm2-pin=yes"
-          ];
-          device = cfg.device;
-        };
+      luks.devices.cryptroot = {
+        inherit (cfg) device;
+        # Pass Btrfs TRIM requests through dm-crypt to the SSD.
+        allowDiscards = true;
+        # dm-crypt's queues only add latency and wakeups on SSDs.
+        bypassWorkqueues = true;
       };
-      supportedFilesystems = [ "btrfs" ];
       systemd = {
-        initrdBin = [
-          pkgs.btrfs-progs
-          pkgs.coreutils
-          pkgs.util-linux.mount
-        ];
-        services.root-rotation = mkIf cfg.impermanence.enable {
-          after = [ btrfsDeviceUnit ] ++ optional luksEnabled cryptsetupUnit;
+        services.root-rotation = {
+          after = btrfsUnits;
           before = [ "sysroot.mount" ];
           description = "Replace the root Btrfs subvolume";
           requiredBy = [ "sysroot.mount" ];
-          requires = [ btrfsDeviceUnit ] ++ optional luksEnabled cryptsetupUnit;
+          requires = btrfsUnits;
           script = ''
             mkdir -p /mnt
             mount -o subvolid=5 ${btrfsDevice} /mnt
@@ -127,7 +69,8 @@ in
           };
           unitConfig.DefaultDependencies = "no";
         };
-        tpm2.enable = cfg.luks.mode == "tpm2-pin";
+        # The disk is unlocked with a passphrase only.
+        tpm2.enable = false;
       };
     };
 
@@ -137,7 +80,6 @@ in
         "/var/lib/systemd"
         "/var/log"
       ];
-      enable = true;
       files = [
         "/etc/machine-id"
         "/etc/ssh/ssh_host_ed25519_key"
@@ -147,14 +89,8 @@ in
     };
 
     fileSystems = {
-      "/" = {
-        device = btrfsDevice;
-        fsType = "btrfs";
-        options = btrfsOptions "root";
-      };
-      "/.swap" = {
-        device = btrfsDevice;
-        fsType = "btrfs";
+      "/" = subvolume "root";
+      "/.swap" = subvolume "swap" // {
         options = [
           "noatime"
           "nodatacow"
@@ -167,29 +103,14 @@ in
         fsType = "vfat";
         options = [ "umask=0077" ];
       };
-      "/home" = {
-        device = btrfsDevice;
-        fsType = "btrfs";
-        options = btrfsOptions "home";
-      };
-      "/nix" = {
-        device = btrfsDevice;
-        fsType = "btrfs";
+      "/home" = subvolume "home";
+      "/nix" = subvolume "nix";
+      "/persist" = subvolume "persist" // {
         neededForBoot = true;
-        options = btrfsOptions "nix";
-      };
-      "/persist" = {
-        device = btrfsDevice;
-        fsType = "btrfs";
-        neededForBoot = true;
-        options = btrfsOptions "persist";
       };
     };
 
-    services.btrfs.autoScrub = {
-      enable = true;
-      fileSystems = [ "/" ];
-    };
+    services.btrfs.autoScrub.enable = true;
 
     systemd = {
       sleep.settings.Sleep = {

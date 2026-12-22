@@ -25,13 +25,6 @@
     bootDevice = "/dev/disk/by-partuuid/0e5ca0c7-0d34-402f-9507-a77f81444e51";
     # PARTUUID survives reformatting the partition as a LUKS2 container.
     device = "/dev/disk/by-partuuid/44fd9c3b-9018-40ca-9e0a-5a9f77c134a6";
-    enable = true;
-    luks.mode = "passphrase";
-  };
-  swap = {
-    enable = true;
-    fileSizeMiB = 16384;
-    mode = "zswap+file";
   };
   system.stateVersion = "26.11";
 }

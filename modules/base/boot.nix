@@ -1,38 +1,22 @@
-{ config, lib, ... }:
-let
-  cfg = config.secureBoot;
-in
 {
-  options.secureBoot.enable = lib.mkEnableOption "Limine Secure Boot";
-
-  config = {
-    boot = {
-      bcache.enable = false;
-      consoleLogLevel = 3;
-      kernelParams = [
-        "quiet"
-        "splash"
-        "udev.log_level=3"
-      ];
-      loader = {
-        efi.canTouchEfiVariables = true;
-        limine = {
-          efiSupport = true;
-          enable = true;
-          enableEditor = false;
-          maxGenerations = 5;
-          secureBoot.enable = cfg.enable;
-          style.wallpapers = [ ../../assets/wallpaper.jpg ];
-        };
-        systemd-boot.enable = false;
-        timeout = lib.mkDefault 10;
-      };
-      plymouth = {
+  boot = {
+    bcache.enable = false;
+    consoleLogLevel = 3;
+    kernelParams = [
+      "quiet"
+      "splash"
+      "udev.log_level=3"
+    ];
+    loader = {
+      efi.canTouchEfiVariables = true;
+      limine = {
         enable = true;
-        theme = "bgrt";
+        enableEditor = false;
+        maxGenerations = 5;
+        style.wallpapers = [ ../../assets/wallpaper.jpg ];
       };
+      timeout = 10;
     };
-
-    environment.persistence."/persist".directories = lib.mkIf cfg.enable [ "/var/lib/sbctl" ];
+    plymouth.enable = true;
   };
 }
