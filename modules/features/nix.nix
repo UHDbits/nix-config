@@ -15,10 +15,6 @@ in
         "nix-command"
       ];
       flake-registry = "";
-      trusted-users = [
-        "root"
-        "uhdbits"
-      ];
     };
   };
 
