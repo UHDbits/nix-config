@@ -15,7 +15,6 @@
         path: boot():/EFI/Microsoft/Boot/bootmgfw.efi
     '';
   };
-  desktop = "niri";
   home-manager.users.uhdbits.wayland.windowManager.niri.settings.output = {
     _args = [ "eDP-1" ];
     scale = 1.0;
