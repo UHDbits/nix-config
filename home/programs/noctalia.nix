@@ -55,10 +55,6 @@ in
         font_weight = 600;
         margin_ends = 0;
         radius = 0;
-        radius_bottom_left = 0;
-        radius_bottom_right = 0;
-        radius_top_left = 0;
-        radius_top_right = 0;
         scale = 0.95;
         thickness = 32;
       };
@@ -93,37 +89,29 @@ in
       idle = {
         pre_action_fade_seconds = 5.0;
         # Setting any behaviour replaces Noctalia's defaults, so list all.
+        # They are off until enabled in the settings window.
         behavior_order = [
           "lock"
           "screen-off"
           "lock-and-suspend"
         ];
-        behavior =
-          lib.mapAttrs
-            (
-              _: b:
-              {
-                enabled = false;
-                command = "";
-                resume_command = "";
-                locked_timeout = 0.0;
-              }
-              // b
-            )
-            {
-              lock = {
-                action = "lock";
-                timeout = 300.0;
-              };
-              screen-off = {
-                action = "screen_off";
-                timeout = 660.0;
-              };
-              lock-and-suspend = {
-                action = "lock_and_suspend";
-                timeout = 900.0;
-              };
-            };
+        behavior = {
+          lock = {
+            action = "lock";
+            enabled = false;
+            timeout = 300.0;
+          };
+          lock-and-suspend = {
+            action = "lock_and_suspend";
+            enabled = false;
+            timeout = 900.0;
+          };
+          screen-off = {
+            action = "screen_off";
+            enabled = false;
+            timeout = 660.0;
+          };
+        };
       };
       location = {
         address = "Scottsdale, AZ";
@@ -155,24 +143,6 @@ in
             placement_height = 1080.0;
             placement_width = 1920.0;
             rotation = 0.0;
-            settings = {
-              background_color = "surface_container";
-              background_opacity = 0.88;
-              background_radius = 12.0;
-              center_password_text = false;
-              input_opacity = 1.0;
-              input_radius = 6.0;
-              layout = "regular";
-              show_caps_lock = true;
-              show_keyboard_layout = true;
-              show_login_button = true;
-              show_media = true;
-              show_media_controls = true;
-              show_password_reveal = true;
-              show_session_buttons = true;
-              show_unlock_hint = true;
-              show_weather = true;
-            };
           };
           lockscreen-widget-0000000000000001 = {
             type = "clock";
@@ -243,7 +213,6 @@ in
         # (Settings → Appearance → GTK) via adw-gtk3 + the gtk3 template.
         templates = {
           builtin_ids = [
-            "btop"
             "gtk3"
             "gtk4"
             "ghostty"
@@ -254,11 +223,7 @@ in
           community_ids = [
             "claude-code"
             "codex"
-            "micro"
             "zed"
-            "fastfetch"
-            "cosmic"
-            "fcitx5"
           ];
         };
       };
@@ -273,11 +238,6 @@ in
       };
       weather.unit = "imperial";
       widget = {
-        clock = {
-          type = "clock";
-          capsule = false;
-          format = "{:%I:%M %p}";
-        };
         date = {
           type = "clock";
           format = "{:%a %d %b %I:%M %p}";
