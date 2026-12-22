@@ -18,7 +18,7 @@ let
   # Extracted from the Windows partition; kept out of git and registered via nix-store --add-fixed.
   winFiles = pkgs.requireFile {
     name = "gz302-camera-win.tar";
-    hash = "sha256-EVXQmJQeUT6vD7wOnyLgLmeC0eu2O/mNM8IgoQZa0XM=";
+    hash = "sha256-NJvj3wXeFFtcZwGag/zdQ8+Lt4rLcRvnQV65DJPdWBE=";
     message = ''
       Missing proprietary Windows camera driver archive. Run:
         nix-store --add-fixed sha256 /persist/firmware/gz302-camera-win.tar
