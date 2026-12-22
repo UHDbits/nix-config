@@ -39,13 +39,6 @@ in
     };
   };
 
-  nix.settings = {
-    extra-substituters = [ "https://nix-amd-ai.cachix.org" ];
-    extra-trusted-public-keys = [
-      "nix-amd-ai.cachix.org-1:F4OU4vw/lV2oiG6SBHZ+nqjl4EFJuqI4X9A7pvaBmhQ="
-    ];
-  };
-
   # The first connection to the port starts lemond; once no connection has been open for
   # 15 minutes the proxy exits, and lemond stops with it.
   systemd = {
