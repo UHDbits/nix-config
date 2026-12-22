@@ -36,4 +36,4 @@ if [[ ! -e $password_file ]]; then
   mv "$temporary_password_file" "$password_file"
 fi
 
-nixos-install --flake "$checkout#$host" --no-root-passwd
+nixos-install --flake "$checkout#$host" --no-channel-copy --no-root-passwd
