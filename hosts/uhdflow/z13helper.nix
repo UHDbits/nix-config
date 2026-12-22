@@ -11,7 +11,6 @@ in
       directory = "/var/lib/z13helper";
       group = "z13helper";
       mode = "0750";
-      user = "root";
     }
   ];
 

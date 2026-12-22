@@ -13,7 +13,7 @@ let
   systemctl = lib.getExe' pkgs.systemd "systemctl";
   noctalia = lib.getExe config.home-manager.users.uhdbits.programs.noctalia.package;
   keyboardControl = pkgs.writeShellScript "uhdflow-on-screen-keyboard" ''
-    action=''${1:-toggle}
+    action=$1
     if [ "$action" = toggle ]; then
       if ${systemctl} --user is-active --quiet ${keyboardService}; then
         action=stop

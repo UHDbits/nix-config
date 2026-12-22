@@ -1,10 +1,6 @@
-{ ... }:
+{ scanPaths, ... }:
 {
-  imports = [ ./programs ];
+  imports = scanPaths ./programs;
 
-  home = {
-    homeDirectory = "/home/uhdbits";
-    stateVersion = "26.11";
-    username = "uhdbits";
-  };
+  home.stateVersion = "26.11";
 }
