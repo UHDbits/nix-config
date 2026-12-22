@@ -9,7 +9,6 @@
   swapDevices = [
     {
       device = "/.swap/swapfile";
-      priority = 0;
       size = 16384;
     }
   ];

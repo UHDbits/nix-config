@@ -90,14 +90,7 @@ in
 
     fileSystems = {
       "/" = subvolume "root";
-      "/.swap" = subvolume "swap" // {
-        options = [
-          "noatime"
-          "nodatacow"
-          "nodatasum"
-          "subvol=swap"
-        ];
-      };
+      "/.swap" = subvolume "swap";
       "/boot" = {
         device = cfg.bootDevice;
         fsType = "vfat";

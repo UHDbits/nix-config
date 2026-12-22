@@ -2,7 +2,6 @@
 {
   nix = {
     channel.enable = false;
-    nixPath = [ "nixpkgs=flake:nixpkgs" ];
     registry.nixpkgs.flake = inputs.nixpkgs;
     settings = {
       auto-optimise-store = true;

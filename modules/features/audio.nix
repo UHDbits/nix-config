@@ -1,14 +1,11 @@
 {
   security.rtkit.enable = true;
-  services = {
-    pipewire = {
-      alsa = {
-        enable = true;
-        support32Bit = true;
-      };
+  services.pipewire = {
+    enable = true;
+    alsa = {
       enable = true;
-      pulse.enable = true;
+      support32Bit = true;
     };
-    pulseaudio.enable = false;
+    pulse.enable = true;
   };
 }

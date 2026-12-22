@@ -4,7 +4,6 @@
     consoleLogLevel = 3;
     kernelParams = [
       "quiet"
-      "splash"
       "udev.log_level=3"
     ];
     loader = {
