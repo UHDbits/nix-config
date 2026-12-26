@@ -43,5 +43,12 @@ function onClick()
   end)
 end
 
+-- Sent when attaching or detaching the keyboard changes the lock.
+function onIpc(event)
+  if event == "refresh" then
+    refresh()
+  end
+end
+
 render()
 refresh()

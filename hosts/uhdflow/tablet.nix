@@ -26,6 +26,46 @@ let
     ${noctalia} msg plugin ${keyboardWidget} all refresh >/dev/null 2>&1 || true
   '';
 
+  # Locks iio-niri while the detachable keyboard (USB 0b05:1a30) is attached.
+  # Only acts when that changes, so the rotation lock tile still works in between.
+  rotationKeyboardLock = pkgs.writeShellScript "uhdflow-rotation-keyboard-lock" ''
+    set -eu
+
+    keyboard_attached() {
+      local device vendor product
+      for device in /sys/bus/usb/devices/*; do
+        { read -r vendor < "$device/idVendor" && read -r product < "$device/idProduct"; } 2>/dev/null || continue
+        if [ "$vendor:$product" = 0b05:1a30 ]; then
+          return 0
+        fi
+      done
+      return 1
+    }
+
+    set_lock() {
+      ${lib.getExe config.services.iio-niri.package} msg lock-rotation "$1"
+      if [ "$1" = true ]; then
+        ${lib.getExe config.programs.niri.package} msg output eDP-1 transform normal
+      fi
+      # The tile only exists while the control center is loaded.
+      ${noctalia} msg plugin uhdbits/rotation-lock:toggle all refresh >/dev/null 2>&1 || true
+    }
+
+    # Subscribe before the first check so no change is missed in between.
+    exec 3< <(exec ${lib.getExe' pkgs.systemd "udevadm"} monitor --udev --subsystem-match=usb/usb_device)
+
+    # iio-niri starts unlocked.
+    locked=false
+    while true; do
+      if keyboard_attached; then attached=true; else attached=false; fi
+      if [ "$attached" != "$locked" ]; then
+        set_lock "$attached"
+        locked=$attached
+      fi
+      read -r _ <&3 || exit 1
+    done
+  '';
+
   wvkbdIpad = pkgs.wvkbd.overrideAttrs (old: {
     pname = "wvkbd-ipad";
     src = pkgs.fetchFromGitHub {
@@ -193,6 +233,21 @@ in
         "--monitor"
         "eDP-1"
       ];
+    };
+
+    # Tied to iio-niri, which forgets the lock when it restarts.
+    systemd.user.services.rotation-keyboard-lock = {
+      description = "Lock screen rotation while the keyboard is attached";
+      after = [ "iio-niri.service" ];
+      bindsTo = [ "iio-niri.service" ];
+      partOf = [ "iio-niri.service" ];
+      wantedBy = [ "iio-niri.service" ];
+      serviceConfig = {
+        ExecStart = rotationKeyboardLock;
+        # Also covers iio-niri's socket not being up yet at login.
+        Restart = "on-failure";
+        RestartSec = 2;
+      };
     };
   };
 }
