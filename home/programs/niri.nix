@@ -66,13 +66,6 @@ in
             clip-to-geometry true
           }
 
-          // Helium's close button sits in the top-right corner; a 20px clip
-          // notches it, so round it less.
-          window-rule {
-            match app-id="^(net.imput.)?helium$"
-            geometry-corner-radius 12
-          }
-
           // Floating Noctalia settings window.
           window-rule {
             match app-id="dev.noctalia.Noctalia"
