@@ -36,4 +36,13 @@ if [[ ! -e $password_file ]]; then
   mv "$temporary_password_file" "$password_file"
 fi
 
-nixos-install --flake "$checkout#$host" --no-channel-copy --no-root-passwd
+# The new system's own cache settings do not apply yet.
+cache_setting() {
+  nix-instantiate --eval --raw -E "toString (import $checkout/lib/caches.nix).$1"
+}
+substituters=$(cache_setting extra-substituters)
+public_keys=$(cache_setting extra-trusted-public-keys)
+
+nixos-install --flake "$checkout#$host" --no-channel-copy --no-root-passwd \
+  --option extra-substituters "$substituters" \
+  --option extra-trusted-public-keys "$public_keys"

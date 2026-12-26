@@ -9,8 +9,8 @@ Personal NixOS flake configuration (`nixos-unstable`) using Home Manager, Btrfs 
 
 ## Layout
 
-- `flake.nix` — Flake inputs, substituters, formatter (`nixfmt-tree`), and host list
-- `lib/` — `scanPaths` auto-import helper
+- `flake.nix` — Flake inputs, formatter (`nixfmt-tree`), and host list
+- `lib/` — `scanPaths` auto-import helper and the binary cache list
 - `modules/base/` — Core system modules (Limine + Plymouth boot, Secure Boot, Btrfs + LUKS2/TPM2 + impermanence storage, zswap/zram + swapfile, users)
 - `modules/features/` — Shared system features (audio, auto-login on encrypted hosts, connectivity, Niri or GNOME desktop, Nix settings, system programs, Cloudflare WARP)
 - `hosts/<host>/` — Per-host configuration and hardware tweaks (auto-imports sibling `.nix` files)

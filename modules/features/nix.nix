@@ -1,14 +1,9 @@
 { inputs, ... }:
-let
-  # flake.nix has to spell the caches out for the first install; reuse them here.
-  inherit (import ../../flake.nix) nixConfig;
-in
 {
   nix = {
     channel.enable = false;
     registry.nixpkgs.flake = inputs.nixpkgs;
-    settings = {
-      inherit (nixConfig) extra-substituters extra-trusted-public-keys;
+    settings = import ../../lib/caches.nix // {
       auto-optimise-store = true;
       experimental-features = [
         "flakes"
