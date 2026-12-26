@@ -102,6 +102,13 @@ let
   );
 in
 {
+  # Global agent instructions, shared by Claude Code, Codex, and Antigravity.
+  home.file = lib.genAttrs [
+    ".claude/CLAUDE.md"
+    ".codex/AGENTS.md"
+    ".gemini/AGENTS.md"
+  ] (_: { source = ../../assets/AGENTS.md; });
+
   home.packages = [
     llmAgents.antigravity-cli
     # programs.t3code installs only the server output; the desktop app is separate.
