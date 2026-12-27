@@ -44,9 +44,9 @@ Before each batch of subagents, the orchestrator checks limits and skips any pla
 
 - **Antigravity** (% remaining): `agy usage`
 - **Claude Code** (% used): `grep -E -A3 '"(five_hour|seven_day)": [{]' ~/.claude.json`
-- **Codex** (% used): `find ~/.codex/sessions -name '*.jsonl' | sort | xargs grep -hoE '"primary":[{]"used_percent".{0,200}' | tail -1`
+- **Codex** (% used): `grep -m1 '"id":2' < <(codex app-server 2>/dev/null < <(printf '%s\n' '{"id":1,"method":"initialize","params":{"clientInfo":{"name":"limits","version":"1"}}}' '{"method":"initialized"}' '{"id":2,"method":"account/rateLimits/read"}'; exec sleep 15 2>/dev/null))`
 
-Claude Code and Codex numbers are from their last run. If the reset time has passed, that limit is full again.
+Claude Code numbers are from its last run. If the reset time has passed, that limit is full again.
 
 ## Git
 
