@@ -8,7 +8,7 @@ Project AGENTS.md files and my chat messages override this file.
 - Build only what I asked for. Put extra ideas in your reply.
 - Prioritize speed and low resource usage.
 - Make code and libraries human- and agent-friendly, for both the developer and the end user.
-- Keep the test suite small: core behavior and bugs that have actually happened. Extend existing tests before adding new ones. Skip a test when the code will obviously work, or when testing is several times harder or slower than writing it. If that leaves something risky untested, tell me.
+- Keep the test suite small: a few larger tests that cover overall behavior, plus bugs that have actually happened. Extend those before adding new ones. Don't write or run tests for tiny pieces of functionality or simple, obvious code; let the larger tests catch them. Also skip a test when testing is several times harder or slower than writing the code. If that leaves something risky untested, tell me.
 - Run only the tests that cover your change; save the full suite for large changes. Once they pass, move on. Rerun passing tests, benchmark, or compare old and new versions only when the task is to optimize or iterate on an earlier version.
 - When I ask you to remove or undo something, clean it up completely: code, config, dependencies, docs, and any files, build output, or background processes left on this machine.
 - After a large change, review the whole diff for bugs, leftovers, and possible simplifications. If the task uses subagents, have a fresh one do it.
