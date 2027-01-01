@@ -21,7 +21,7 @@ let
     hash = "sha256-NJvj3wXeFFtcZwGag/zdQ8+Lt4rLcRvnQV65DJPdWBE=";
     message = ''
       Missing proprietary Windows camera driver archive. Run:
-        nix-store --add-fixed sha256 /persist/firmware/gz302-camera-win.tar
+        sudo nix-store --add-fixed sha256 /persist/firmware/gz302-camera-win.tar
     '';
   };
 
@@ -133,6 +133,9 @@ in
 
   # Precedence goes to the first package in hardware.firmware so our isp_4_1_1.bin wins.
   hardware.firmware = lib.mkBefore [ cameraFirmware ];
+
+  # Only needed at build time, so nh clean would delete it and break the next rebuild.
+  system.extraDependencies = [ winFiles ];
 
   # Unbind uvcvideo from the front webcam's IR interface (keeps the 5M RGB camera on interface 00).
   services.udev.extraRules = ''

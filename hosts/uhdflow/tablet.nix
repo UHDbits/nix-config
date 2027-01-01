@@ -202,7 +202,7 @@ in
       };
     };
 
-    # niri 26.04 only does three/four-finger gestures on touchpads. This is
+    # niri 26.12 only does three/four-finger gestures on touchpads. This is
     # niri-wm/niri#3180 as reworked in Jitsusama/core.nix (MIT): the same
     # gestures on the touchscreen, following the fingers 1:1, and cancelling
     # the window's touches once a swipe starts so it never lands as a tap.
@@ -210,19 +210,33 @@ in
     programs.niri.package = pkgs.niri.overrideAttrs (old: {
       patches = (old.patches or [ ]) ++ [ ./niri-touchscreen-gestures.patch ];
       postPatch = (old.postPatch or "") + ''
-        # Smithay's cancel skips touches already sent in a frame, which
-        # leaves the first fingers of a swipe active in Wayland clients.
+        # Smithay's cancel requires a pending frame and skips touches already
+        # sent in a frame, which leaves the first fingers of a swipe active in
+        # Wayland clients.
         substituteInPlace "$cargoDepsCopy"/source-git-*/smithay-*/src/input/touch/mod.rs \
-          --replace-fail '    fn cancel(&mut self, data: &mut D, seat: &Seat<D>, seq: Serial) {
+          --replace-fail '    fn cancel(&mut self, data: &mut D, seat: &Seat<D>) {
+                let Some(marker) = self.pending_frame.take() else {
+                    tracing::warn!("cancel called without prior events");
+                    return;
+                };
+
                 for state in self.focus.values_mut() {
-                    if state.current.map(|c| c >= state.pending).unwrap_or(false) {
+                    if state.current.map(|c| c == state.pending).unwrap_or(false) {
                         continue;
                     }
-                    state.current = Some(seq);
-                    if let Some((focus, _)) = state.focus.take() {' '    fn cancel(&mut self, data: &mut D, seat: &Seat<D>, seq: Serial) {
+
+                    state.current = Some(marker);
+
+                    if let Some((focus, _)) = state.focus.take() {' '    fn cancel(&mut self, data: &mut D, seat: &Seat<D>) {
+                let marker = self
+                    .pending_frame
+                    .take()
+                    .unwrap_or_else(|| FrameMarker(frame_marker::next()));
+
                 for state in self.focus.values_mut() {
+                    state.frame_pending = None;
                     if let Some((focus, _)) = state.focus.take() {
-                        state.current = Some(seq);'
+                        state.current = Some(marker);'
       '';
     });
 
