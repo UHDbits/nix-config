@@ -10,7 +10,6 @@
       mode = "0700";
     }
     "/var/lib/cups"
-    "/var/lib/power-profiles-daemon"
   ];
 
   hardware.bluetooth = {
@@ -34,12 +33,10 @@
     };
     fwupd.enable = true;
     ipp-usb.enable = true;
-    power-profiles-daemon.enable = true;
     printing = {
       enable = true;
       # CUPS finds driverless printers through Avahi without this extra daemon.
       browsed.enable = false;
     };
-    upower.enable = true;
   };
 }

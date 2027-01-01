@@ -33,7 +33,7 @@
   # power-saver has boost off (e.g. on resume) pins every core at the 3 GHz base clock after
   # boost returns. Rewriting the current cooling state on profile changes recomputes the cap.
   systemd.services.cpu-thermal-limit-refresh = {
-    after = [ "power-profiles-daemon.service" ];
+    after = [ "tuned-ppd.service" ];
     description = "Recompute ACPI processor thermal frequency limits";
     script = ''
       # One Processor device recomputes the limit for every CPU in the package.

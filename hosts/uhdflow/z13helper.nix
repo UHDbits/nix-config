@@ -31,6 +31,9 @@ in
     };
   };
 
+  # TuneD provides the power-profiles-daemon D-Bus API via tuned-ppd.
+  programs.z13helper.enablePowerProfilesDaemon = false;
+
   services.z13helperd = {
     enable = true;
     settings = {
