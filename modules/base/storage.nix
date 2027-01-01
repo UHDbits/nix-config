@@ -24,7 +24,8 @@ let
     device = btrfsDevice;
     fsType = "btrfs";
     options = [
-      "compress=zstd"
+      "commit=60"
+      "compress=zstd:1"
       "noatime"
       "subvol=${name}"
     ];
