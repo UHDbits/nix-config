@@ -27,6 +27,11 @@
     sensor.iio.enable = true;
   };
 
+  # Let the rear light controller sleep. The keyboard (0b05:1a30) stays awake to avoid lost keypresses.
+  services.udev.extraRules = ''
+    ACTION=="add", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="0b05", ATTR{idProduct}=="18c6", ATTR{power/control}="auto"
+  '';
+
   systemd.services = {
     # ACPI processor cooling stores cpuinfo_max_freq as a frequency cap. A thermal update while
     # power-saver has boost off (e.g. on resume) pins every core at the 3 GHz base clock after
