@@ -18,7 +18,7 @@
   home-manager.users.uhdbits.wayland.windowManager.niri.settings.output = {
     _args = [ "eDP-1" ];
     scale = 1.5;
-    variable-refresh-rate = { };
+    # No VRR: it blocks Panel Replay (about 0.8 W at idle) and can lag or freeze after resume (drm/amd #6225).
   };
   networking.hostName = "uhdflow";
   storage = {

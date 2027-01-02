@@ -22,8 +22,6 @@
   };
   hardware = {
     amdgpu = {
-      # Panel Replay hangs the display firmware (DPCD 0x378 read failure / freezes); disabling it falls back to PSR1.
-      dcDebugMask.disableReplay = true;
       opencl.enable = true;
     };
     sensor.iio.enable = true;
