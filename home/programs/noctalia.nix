@@ -97,7 +97,6 @@ in
         idle = {
           pre_action_fade_seconds = 5.0;
           # Setting any behaviour replaces Noctalia's defaults, so list all.
-          # They are off until enabled in the settings window.
           behavior_order = [
             "lock"
             "screen-off"
@@ -111,13 +110,13 @@ in
             };
             lock-and-suspend = {
               action = "lock_and_suspend";
-              enabled = false;
+              enabled = true;
               timeout = 900.0;
             };
             screen-off = {
               action = "screen_off";
-              enabled = false;
-              timeout = 660.0;
+              enabled = true;
+              timeout = 300.0;
             };
           };
         };
